@@ -23,12 +23,30 @@ raw = (Path(__file__).resolve().parents[1] / "hongputao-api.json").read_bytes()
 require(len(raw) <= 16_384, "package too large")
 data = json.loads(raw)
 schema = data.get("schema")
-require(type(schema) is int and schema in (1, 2), "unsupported schema")
+require(type(schema) is int and schema in (1, 2, 4), "unsupported schema")
 fields = {"schema", "version", "search", "recommendations", "playback"}
-if schema == 2:
+if schema in (2, 4):
     fields.add("theater")
+if schema == 4:
+    fields.add("catalog")
+    policy = data.get("catalog")
+    require(isinstance(policy, dict) and set(policy) == {
+        "search", "recommendations", "timeoutSeconds", "pageSize"
+    }, "invalid catalog policy")
+    for name in ("search", "recommendations"):
+        sources = policy[name]
+        allowed = {"openhongguo", "web"}
+        if name == "search":
+            allowed.add("legacy")
+        require(isinstance(sources, list) and sources and
+                all(isinstance(s, str) and s in allowed for s in sources) and
+                len(sources) == len(set(sources)), f"invalid {name} providers")
+    require(type(policy["timeoutSeconds"]) is int and 3 <= policy["timeoutSeconds"] <= 30,
+            "invalid catalog timeout")
+    require(type(policy["pageSize"]) is int and 1 <= policy["pageSize"] <= 50,
+            "invalid search page size")
 require(set(data) == fields, "invalid package fields")
-if schema == 2:
+if schema in (2, 4):
     rule = data["theater"]
     require(isinstance(rule, dict) and set(rule) == {"channel"} and
             rule["channel"] in ("找剧", "首页真人剧", "首页漫剧"), "invalid theater channel")

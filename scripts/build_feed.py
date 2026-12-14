@@ -9,10 +9,21 @@ from validate import data, raw
 
 site = Path("_site")
 site.mkdir(exist_ok=True)
-feed = {
-    "version": data["version"],
-    "digest": "sha256:" + hashlib.sha256(raw).hexdigest(),
-    "body": base64.b64encode(raw).decode("ascii"),
-}
+
+
+def envelope(payload):
+    return {
+        "version": data["version"],
+        "digest": "sha256:" + hashlib.sha256(payload).hexdigest(),
+        "body": base64.b64encode(payload).decode("ascii"),
+    }
+
+
+feed = envelope(raw)
+if data["schema"] == 4:
+    legacy = dict(data, schema=2)
+    del legacy["catalog"]
+    feed = envelope(json.dumps(legacy, ensure_ascii=False).encode("utf8"))
+    feed["catalogPackage"] = envelope(raw)
 (site / "feed.json").write_text(json.dumps(feed, ensure_ascii=False) + "\n", encoding="utf8")
 (site / "hongputao-api.json").write_bytes(raw)
