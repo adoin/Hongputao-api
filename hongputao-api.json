@@ -1,6 +1,12 @@
 {
-  "schema": 2,
-  "version": "1.1.1",
+  "schema": 4,
+  "version": "2.1.0",
+  "catalog": {
+    "search": ["legacy", "openhongguo", "web"],
+    "recommendations": ["openhongguo", "web"],
+    "timeoutSeconds": 15,
+    "pageSize": 20
+  },
   "search": {
     "path": "/api/search/result",
     "keyword": "query",
