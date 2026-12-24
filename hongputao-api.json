@@ -1,6 +1,7 @@
 {
-  "schema": 4,
-  "version": "2.1.1",
+  "schema": 5,
+  "version": "2.2.0",
+  "directorySources": ["player", "preload", "legacy", "webDetail", "webPlayer"],
   "catalog": {
     "search": ["legacy", "openhongguo", "web"],
     "recommendations": ["openhongguo", "web"],
