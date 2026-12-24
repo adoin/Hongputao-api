@@ -20,10 +20,16 @@ def envelope(payload):
 
 
 feed = envelope(raw)
-if data["schema"] == 4:
-    legacy = dict(data, schema=2)
+if data["schema"] in (4, 5):
+    catalog = dict(data, schema=4)
+    catalog.pop("directorySources", None)
+    legacy = dict(catalog, schema=2)
     del legacy["catalog"]
     feed = envelope(json.dumps(legacy, ensure_ascii=False).encode("utf8"))
-    feed["catalogPackage"] = envelope(raw)
+    feed["catalogPackage"] = envelope(
+        raw if data["schema"] == 4 else json.dumps(catalog, ensure_ascii=False).encode("utf8")
+    )
+    if data["schema"] == 5:
+        feed["directoryPackage"] = envelope(raw)
 (site / "feed.json").write_text(json.dumps(feed, ensure_ascii=False) + "\n", encoding="utf8")
 (site / "hongputao-api.json").write_bytes(raw)
